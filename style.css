@@ -1,0 +1,116 @@
+* { box-sizing: border-box; }
+
+:root {
+  --wood: #5a3a1e;
+  --wood-dark: #3f2814;
+  --felt: #17743e;
+  --ink: #1c2530;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #14181d;
+  color: #e8edf2;
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px 48px;
+}
+
+.wrap { width: 100%; max-width: 940px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+h1 { font-size: 22px; margin: 0; letter-spacing: 0.5px; }
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  color: #b9c4cf;
+}
+.hud b { color: #fff; }
+
+.hint { font-size: 13px; color: #8a97a3; margin: 6px 0 14px; }
+
+button {
+  background: #2b6cb0;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: #3a7ec4; }
+
+.table-frame {
+  background: linear-gradient(var(--wood), var(--wood-dark));
+  padding: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  line-height: 0;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Modals */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 14, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+.modal.show { display: flex; }
+
+.modal-card {
+  background: #1f2732;
+  border: 1px solid #34404e;
+  border-radius: 16px;
+  padding: 26px 28px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+
+.modal-progress { font-size: 12px; color: #8a97a3; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.modal-card h2 { margin: 0 0 18px; font-size: 20px; line-height: 1.35; }
+
+.options { display: grid; gap: 10px; }
+.trivia-option {
+  background: #2a3644;
+  color: #e8edf2;
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: background 0.12s, transform 0.05s;
+}
+.trivia-option:hover:not(:disabled) { background: #33445699; background: #344456; }
+.trivia-option:disabled { cursor: default; opacity: 0.9; }
+.trivia-option.correct { background: #1e824c; color: #fff; }
+.trivia-option.wrong { background: #9b2c2c; color: #fff; }
+
+.feedback { margin-top: 14px; min-height: 20px; font-size: 14px; font-weight: 600; }
+.feedback.correct { color: #6ee7a0; }
+.feedback.wrong { color: #f6a3a3; }
+
+#done-text { color: #b9c4cf; margin: 0 0 20px; }

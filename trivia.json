@@ -1,0 +1,82 @@
+[
+  {
+    "question": "Identify this ragam: ",
+    "options": [
+      "147",
+      "155",
+      "180",
+      "100"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "In eight-ball pool, how many object balls are on the table at the start (not counting the cue ball)?",
+    "options": [
+      "9",
+      "15",
+      "16",
+      "21"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What color is the 8-ball in a standard pool set?",
+    "options": [
+      "Red",
+      "Blue",
+      "Black",
+      "Purple"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "The cue ball is traditionally what color?",
+    "options": [
+      "White",
+      "Yellow",
+      "Silver",
+      "Cream"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Sinking the cue ball is commonly called what?",
+    "options": [
+      "A break",
+      "A scratch",
+      "A safety",
+      "A masse"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "How many pockets does a standard pool table have?",
+    "options": [
+      "4",
+      "6",
+      "8",
+      "2"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "The powdery blue substance applied to a cue tip is called?",
+    "options": [
+      "Rosin",
+      "Chalk",
+      "Talc",
+      "Resin"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "In pool, 'stripes' and 'solids' refer to which ball numbers for solids?",
+    "options": [
+      "1 through 7",
+      "9 through 15",
+      "1 through 8",
+      "2, 4, 6, 8"
+    ],
+    "answer": 0
+  }
+]
