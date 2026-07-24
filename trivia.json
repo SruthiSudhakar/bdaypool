@@ -1,82 +1,259 @@
 [
   {
-    "question": "Identify this ragam: ",
+    "question": "Seetaraamaiyyar sang what raga straight for 8 days?",
     "options": [
-      "147",
-      "155",
-      "180",
-      "100"
+      "bEgaDa",
+      "kalyaaNi",
+      "tilang",
+      "tODi",
+      "amritavarshini"
     ],
     "answer": 3
   },
   {
-    "question": "In eight-ball pool, how many object balls are on the table at the start (not counting the cue ball)?",
+    "question": "What is NOT an evening raga?",
     "options": [
-      "9",
-      "15",
-      "16",
-      "21"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "What color is the 8-ball in a standard pool set?",
-    "options": [
-      "Red",
-      "Blue",
-      "Black",
-      "Purple"
+      "hindOLam",
+      "tODi",
+      "saavEri",
+      "shanmugapriyaa",
+      "vasantaa"
     ],
     "answer": 2
   },
   {
-    "question": "The cue ball is traditionally what color?",
+    "question": "The currently used scheme of 72 Melakartas was created by",
     "options": [
-      "White",
-      "Yellow",
-      "Silver",
-      "Cream"
+      "Tyaagaraaja",
+      "Muttuswaami Dikshitar",
+      "Govindaacaarya",
+      "Venkatamakhi",
+      "Saambamoorti"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Which raga is speculated to be the earliest?",
+    "options": [
+      "rEvati",
+      "kharaharapriyaa",
+      "shankaraabharaNam",
+      "maayamaaLava gowLa",
+      "shyaamaa"
+    ],
+    "answer": 4
+  },
+  {
+    "question": "BEgaDa was a specialty of which composer?",
+    "options": [
+      "PaTnam Subramania Aiyyar",
+      "VeeNai Kuppaiyyar",
+      "Annamaacaarya",
+      "Badraacala Raamadaas",
+      "Kanakadaasa"
     ],
     "answer": 0
   },
   {
-    "question": "Sinking the cue ball is commonly called what?",
+    "question": "Which of the following melakartas has the most known janya ragas?",
     "options": [
-      "A break",
-      "A scratch",
-      "A safety",
-      "A masse"
+      "kanakaangi",
+      "calanaaTTai",
+      "shubhapantuvaraaLi",
+      "kharaharapriyaa",
+      "keeravaaNi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Which is the raga of the Vedas?",
+    "options": [
+      "rEvati",
+      "keeravaaNi",
+      "maayamaaLava gowLa",
+      "naaTTai",
+      "kharaharapriyaa"
+    ],
+    "answer": 4
+  },
+  {
+    "question": "Before becoming famous as a vocal duo, Ranjani and Gayatri initially established themselves as performers of which instrument?",
+    "options": [
+      "Veena",
+      "Violin",
+      "Flute",
+      "Chitravina"
     ],
     "answer": 1
   },
   {
-    "question": "How many pockets does a standard pool table have?",
+    "question": "Which guru is an important connection between Abhishek Raghuram and Ranjani–Gayatri, having guided all three in vocal music?",
     "options": [
-      "4",
-      "6",
-      "8",
-      "2"
+      "Semmangudi Srinivasa Iyer",
+      "T.M. Thiagarajan",
+      "P.S. Narayanaswamy",
+      "Maharajapuram Santhanam"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Abhishek Raghuram is the grandson of which legendary mridangam vidwan?",
+    "options": [
+      "Palghat Mani Iyer",
+      "Palghat R. Raghu",
+      "Umayalpuram K. Sivaraman",
+      "Vellore G. Ramabhadran"
     ],
     "answer": 1
   },
   {
-    "question": "The powdery blue substance applied to a cue tip is called?",
+    "question": "Abhishek Raghuram has said that which musician had the greatest impact on him?",
     "options": [
-      "Rosin",
-      "Chalk",
-      "Talc",
-      "Resin"
+      "Lalgudi Jayaraman",
+      "G.N. Balasubramaniam",
+      "U. Srinivas",
+      "M.D. Ramanathan"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ranjani–Gayatri are especially celebrated for elaborate presentations of which major manodharma form?",
+    "options": [
+      "Tillana",
+      "Ragam–Tanam–Pallavi",
+      "Javali",
+      "Nottuswaram"
     ],
     "answer": 1
   },
   {
-    "question": "In pool, 'stripes' and 'solids' refer to which ball numbers for solids?",
+    "question": "The rāga Ranjani is generally classified as a janya of which melakarta rāga?",
     "options": [
-      "1 through 7",
-      "9 through 15",
-      "1 through 8",
-      "2, 4, 6, 8"
+      "Kharaharapriya",
+      "Dharmavati",
+      "Hemavati",
+      "Simhendramadhyamam"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Performing graha bhedam on the rishabham of Mohanam can produce which rāga?",
+    "options": [
+      "Madhyamavati",
+      "Hindolam",
+      "Suddha Saveri",
+      "Hamsadhwani"
     ],
     "answer": 0
+  },
+  {
+    "question": "Which rāga employs both varieties of madhyamam while omitting panchamam?",
+    "options": [
+      "Lalita",
+      "Vasanta",
+      "Purvikalyani",
+      "Dwijavanti"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Kambhoji’s occasional use of kakali nishadam as an anya swara causes it to be classified as what type of janya rāga?",
+    "options": [
+      "Upanga",
+      "Bhashanga",
+      "Audava",
+      "Nishadantya"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Identify the rāga from this scale: S R₁ G₃ M₂ P D₁ N₃ S / S N₃ D₁ P M₂ G₃ R₁ S",
+    "options": [
+      "Shanmukhapriya",
+      "Simhendramadhyamam",
+      "Kamavardhini/Pantuvarali",
+      "Subhapantuvarali"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Which of these rāgas is an audava–shadava rāga?",
+    "options": [
+      "Ranjani",
+      "Todi",
+      "Kalyani",
+      "Sankarabharanam"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Who composed “Brochevarevarura” in Khamas?",
+    "options": [
+      "Tyagaraja",
+      "Mysore Vasudevacharya",
+      "Patnam Subramania Iyer",
+      "Papanasam Sivan"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Who composed the Kannada devaranama “Smarane Onde Salade”?",
+    "options": [
+      "Kanaka Dasa",
+      "Vyasaraya",
+      "Purandara Dasa",
+      "Vadiraja"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Who was the first woman to perform Carnatic music on a stage?",
+    "options": [
+      "Baalasaraswati",
+      "AaNDaaL",
+      "Veena Dhanam",
+      "M.S. Subbulakshmi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "When Adi tāla is performed in tisra nadai, how many mātras are present in one complete cycle?",
+    "options": [
+      "16",
+      "24",
+      "32",
+      "48"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "The word 'Pallavi' is traditionally explained as a combination of three syllables. What do Pa, La and Vi represent?",
+    "options": [
+      "Pada, Lakshana, and Vistara",
+      "Pada, Laya, and Vinyasam",
+      "Pallava, Lakshya, and Vinodam",
+      "Pada, Lasya, and Varnam"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "A. S. Murali holds an All India Radio A Grade in Carnatic vocal music as well as in which instrument?",
+    "options": [
+      "Mridangam",
+      "Kanjira",
+      "Ghatam",
+      "Morsing"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Who set \"Maithreem Bhajata\" to music for M. S. Subbulakshmi’s famous United Nations performance?",
+    "options": [
+      "Semmangudi Srinivasa Iyer",
+      "Vasant Desai",
+      "Papanasam Sivan",
+      "T. Sadasivam"
+    ],
+    "answer": 1
   }
 ]

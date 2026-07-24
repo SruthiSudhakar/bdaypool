@@ -23,7 +23,7 @@ const doneText = document.getElementById("done-text");
 
 // Central game object shared with input/render.
 const game = {
-  state: "AIMING", // AIMING | SIMULATING | PAUSED_TRIVIA | DONE
+  state: "AIMING", // AIMING | SIMULATING | PAUSED_TRIVIA | POST_GAME_QUIZ | DONE
   aim: null,
   data: createState(),
   pottedThisShot: [],
@@ -75,18 +75,31 @@ async function settle() {
 
   if (objectPotted.length > 0) {
     game.state = "PAUSED_TRIVIA";
+    const currentState = game.state;
     for (let i = 0; i < objectPotted.length; i++) {
       if (!trivia.hasMore()) break; // out of questions -> stop gating
-      await trivia.ask();
+      await trivia.ask(false);
+      if (game.state !== currentState) return; // Reset occurred, abort!
       updateHud();
     }
   }
 
   const remaining = game.data.balls.filter((b) => !b.isCue && !b.potted).length;
   if (remaining === 0) {
+    if (trivia.hasMore()) {
+      game.state = "POST_GAME_QUIZ";
+      const currentState = game.state;
+      while (trivia.hasMore()) {
+        await trivia.ask(true);
+        if (game.state !== currentState) return; // Reset occurred, abort!
+        updateHud();
+      }
+      // Hide the trivia modal now that we're finished
+      document.getElementById("trivia-modal").classList.remove("show");
+    }
     game.state = "DONE";
     doneText.textContent =
-      `You potted every ball and answered ${trivia.answeredCount()} question${trivia.answeredCount() === 1 ? "" : "s"}.`;
+      `You potted every ball and answered all ${trivia.answeredCount()} questions!`;
     doneModal.classList.add("show");
   } else {
     game.state = "AIMING";
@@ -100,6 +113,10 @@ function reset() {
   game.aim = null;
   game.pottedThisShot = [];
   doneModal.classList.remove("show");
+  document.getElementById("trivia-modal").classList.remove("show");
+  if (trivia) {
+    trivia.reset();
+  }
   updateHud();
 }
 
@@ -137,6 +154,9 @@ async function init() {
   setupInput(canvas, game);
   document.getElementById("reset-btn").addEventListener("click", reset);
   document.getElementById("play-again-btn").addEventListener("click", reset);
+
+  window.game = game;
+  window.trivia = trivia;
 
   updateHud();
   requestAnimationFrame(loop);

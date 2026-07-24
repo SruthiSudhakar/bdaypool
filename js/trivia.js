@@ -1,7 +1,17 @@
-// Sequential multiple-choice trivia. Each `ask()` shows the next question and
+// Shuffled multiple-choice trivia. Each `ask()` shows the next question and
 // resolves only once the player picks the correct option — a hard gate.
 
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export function createTrivia(questions) {
+  let shuffled = shuffle(questions);
   let idx = 0;
 
   const modal = document.getElementById("trivia-modal");
@@ -11,15 +21,31 @@ export function createTrivia(questions) {
   const progEl = document.getElementById("trivia-progress");
 
   return {
-    total: questions.length,
+    get total() { return questions.length; },
     answeredCount: () => idx,
-    hasMore: () => idx < questions.length,
+    hasMore: () => idx < shuffled.length,
 
-    ask() {
+    reset() {
+      shuffled = shuffle(questions);
+      idx = 0;
+    },
+
+    ask(isQuizMode = false) {
       return new Promise((resolve) => {
-        const q = questions[idx];
+        if (idx >= shuffled.length) {
+          resolve();
+          return;
+        }
+
+        const q = shuffled[idx];
         qEl.textContent = q.question;
-        progEl.textContent = `Question ${idx + 1} of ${questions.length}`;
+        
+        if (isQuizMode) {
+          progEl.textContent = `Post-Game Quiz: Question ${idx + 1} of ${shuffled.length}`;
+        } else {
+          progEl.textContent = `Pool Trivia: Question ${idx + 1} of ${shuffled.length}`;
+        }
+        
         fbEl.textContent = "";
         fbEl.className = "feedback";
         optsEl.innerHTML = "";
@@ -35,7 +61,9 @@ export function createTrivia(questions) {
               fbEl.className = "feedback correct";
               [...optsEl.children].forEach((c) => (c.disabled = true));
               setTimeout(() => {
-                modal.classList.remove("show");
+                if (!isQuizMode) {
+                  modal.classList.remove("show");
+                }
                 idx++;
                 resolve();
               }, 650);
@@ -54,3 +82,4 @@ export function createTrivia(questions) {
     },
   };
 }
+
