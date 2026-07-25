@@ -1,0 +1,16 @@
+# GitHub Pages serves this repo from its root, which means every published file
+# is a live URL. Everything below is kept OUT of the built site, so the only
+# thing reachable over the web is the encrypted index.html. Without this, the
+# plaintext game and every trivia answer would be one URL away, and the
+# password on the front door would be decoration.
+#
+# Anything new that shouldn't be public needs adding here.
+exclude:
+  - dev.html      # unencrypted dev entry point
+  - phone.html    # unencrypted single-file build
+  - style.css
+  - trivia.json   # the answers
+  - js
+  - bundle.py
+  - encrypt.js
+  - README.md

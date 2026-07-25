@@ -28,7 +28,7 @@ def read(*parts):
 
 def body_markup():
     """Everything inside <body>, minus the module <script> tag."""
-    html = read("index.html")
+    html = read("dev.html")
     inner = re.search(r"<body[^>]*>(.*)</body>", html, re.S).group(1)
     return re.sub(r'<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*</script>', "", inner).strip()
 

@@ -17,7 +17,8 @@ From this folder:
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000> in your browser.
+Then open <http://localhost:8000/dev.html> in your browser.
+(The root `index.html` is the generated, encrypted build — not the dev page.)
 
 Alternatives if you prefer Node:
 
@@ -35,12 +36,15 @@ anywhere, and asks for a password before it will load the game.
 Publishing is two commands:
 
 ```bash
-python3 bundle.py            # site  -> phone.html (one self-contained file)
-node encrypt.js <password>   # phone.html -> docs/index.html (encrypted)
+python3 bundle.py            # site -> phone.html (one self-contained file)
+node encrypt.js <password>   # phone.html -> index.html (encrypted)
 git add -A && git commit -m "update game" && git push
 ```
 
-GitHub Pages serves the `docs/` folder, which contains *only* ciphertext. The
+GitHub Pages serves this repo's root, so the encrypted build *is* `index.html`.
+`_config.yml` keeps every other file out of the published site — without it,
+`trivia.json` would be a live URL and the password would be pointless. Add any
+new file that shouldn't be public to that exclude list. The
 game is encrypted with AES-256-GCM under a key derived from the password
 (PBKDF2-SHA256, 250k iterations), and decrypted in the browser after you type
 it. There's no gate to bypass — without the password the page is random bytes.
@@ -98,7 +102,7 @@ continues. Clearing every object ball shows a completion screen.
 
 | File            | Purpose                                             |
 | --------------- | --------------------------------------------------- |
-| `index.html`    | Canvas, HUD, trivia/completion modals               |
+| `dev.html`      | Canvas, HUD, trivia/completion modals (dev entry)   |
 | `style.css`     | Table, HUD, and modal styling                       |
 | `trivia.json`   | **Your** questions (edit this)                      |
 | `js/main.js`    | Bootstrap, game state machine, fixed-step loop      |
@@ -109,8 +113,9 @@ continues. Clearing every object ball shows a completion screen.
 | `js/trivia.js`  | Sequential question modal + grading gate            |
 | `bundle.py`     | Builds the single-file `phone.html` from the above  |
 | `encrypt.js`    | Wraps `phone.html` in the password gate for Pages   |
+| `_config.yml`   | Keeps the plaintext files out of the published site |
 | `phone.html`    | Generated — don't edit by hand, re-run the bundler  |
-| `docs/`         | Generated — what GitHub Pages serves (ciphertext)   |
+| `index.html`    | Generated — the encrypted page Pages serves         |
 
 ## Todo
 1. stop server later: pkill -f "http.server 8000"

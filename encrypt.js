@@ -25,8 +25,9 @@ const IV_LEN = 12;
 
 const ROOT = __dirname;
 const SOURCE = path.join(ROOT, "phone.html");
-const OUT_DIR = path.join(ROOT, "docs");
-const OUT = path.join(OUT_DIR, "index.html");
+// GitHub Pages publishes this repo's root, so the encrypted page IS index.html.
+// _config.yml keeps every other file out of the built site.
+const OUT = path.join(ROOT, "index.html");
 
 const password = process.argv[2] || process.env.GAME_PASSWORD;
 if (!password) {
@@ -245,8 +246,7 @@ if (!window.crypto || !crypto.subtle) {
 </html>
 `;
 
-fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(OUT, page, "utf8");
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
-console.log(`encrypted ${kb(plaintext.length)} of game -> docs/index.html (${kb(page.length)})`);
+console.log(`encrypted ${kb(plaintext.length)} of game -> index.html (${kb(page.length)})`);
