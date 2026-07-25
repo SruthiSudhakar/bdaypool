@@ -27,6 +27,42 @@ npx serve .
 npx http-server -p 8000
 ```
 
+## The hosted, password-protected site
+
+Live at **<https://sruthisudhakar.github.io/bdaypool/>** — works on any phone,
+anywhere, and asks for a password before it will load the game.
+
+Publishing is two commands:
+
+```bash
+python3 bundle.py            # site  -> phone.html (one self-contained file)
+node encrypt.js <password>   # phone.html -> docs/index.html (encrypted)
+git add -A && git commit -m "update game" && git push
+```
+
+GitHub Pages serves the `docs/` folder, which contains *only* ciphertext. The
+game is encrypted with AES-256-GCM under a key derived from the password
+(PBKDF2-SHA256, 250k iterations), and decrypted in the browser after you type
+it. There's no gate to bypass — without the password the page is random bytes.
+
+The password lives nowhere in this repo. Don't add it here: **this repo is
+public**, so `trivia.json` and every answer in it are already readable by
+anyone who finds it. The password protects the playable page, not the source.
+
+Short passwords can be brute-forced offline by anyone who downloads the page,
+so treat this as a doorstop against strangers rather than as real security.
+
+### Playing offline
+
+`phone.html` is the whole game in one file with no password. AirDrop it to a
+phone and open it — it works with no internet at all. On iOS, "Add to Home
+Screen" gives it an icon and launches it fullscreen.
+
+The layout adapts to small screens; landscape gives you a much bigger table.
+
+> Note: the bundler concatenates the JS modules into one scope, so two files
+> can't declare the same top-level name. Keep new globals uniquely named.
+
 ## How to play
 
 - **Aim & shoot:** press and drag *back* from the cue ball (like a slingshot).
@@ -71,6 +107,10 @@ continues. Clearing every object ball shows a completion screen.
 | `js/input.js`   | Mouse/touch aim & power                             |
 | `js/render.js`  | All canvas drawing                                  |
 | `js/trivia.js`  | Sequential question modal + grading gate            |
+| `bundle.py`     | Builds the single-file `phone.html` from the above  |
+| `encrypt.js`    | Wraps `phone.html` in the password gate for Pages   |
+| `phone.html`    | Generated — don't edit by hand, re-run the bundler  |
+| `docs/`         | Generated — what GitHub Pages serves (ciphertext)   |
 
 ## Todo
 1. stop server later: pkill -f "http.server 8000"

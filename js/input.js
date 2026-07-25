@@ -64,4 +64,5 @@ export function setupInput(canvas, game) {
   canvas.addEventListener("touchstart", start, { passive: false });
   canvas.addEventListener("touchmove", move, { passive: false });
   canvas.addEventListener("touchend", end);
+  canvas.addEventListener("touchcancel", end);
 }

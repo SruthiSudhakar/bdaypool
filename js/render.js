@@ -2,7 +2,7 @@
 
 import { CANVAS_W, CANVAS_H, RAIL, BOUNDS } from "./table.js";
 
-const MAX_PULL = 160; // px of drag that maps to full power (mirror of input.js)
+const AIM_MAX_PULL = 160; // px of drag that maps to full power (mirror of input.js)
 
 export function draw(ctx, game) {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
@@ -98,7 +98,7 @@ function drawAim(ctx, game) {
   ctx.restore();
 
   // Pull-back stick indicator (opposite the shot direction).
-  const pull = power * MAX_PULL;
+  const pull = power * AIM_MAX_PULL;
   ctx.save();
   ctx.strokeStyle = "rgba(255,240,200,0.9)";
   ctx.lineWidth = 4;

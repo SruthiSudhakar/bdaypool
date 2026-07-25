@@ -44,6 +44,10 @@ const game = {
 let trivia;
 
 async function loadQuestions() {
+  // The single-file phone build injects the questions directly (no fetch).
+  if (Array.isArray(window.TRIVIA_DATA) && window.TRIVIA_DATA.length) {
+    return window.TRIVIA_DATA;
+  }
   try {
     const res = await fetch("trivia.json", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
@@ -54,6 +58,30 @@ async function loadQuestions() {
     console.error("Could not load trivia.json — using fallback.", err);
     return FALLBACK_QUESTIONS;
   }
+}
+
+// Size the table to whatever space is actually left below the header. Measured
+// rather than computed from CSS constants, because the header's height changes
+// with font size, wrapping, and orientation — guessing it left the table
+// hanging off the bottom of small screens.
+const TABLE_ASPECT = canvas.width / canvas.height;
+
+function fitTable() {
+  const frame = document.querySelector(".table-frame");
+  const wrap = document.querySelector(".wrap");
+  if (!frame || !wrap) return;
+
+  // Measure at full width first; the frame's top doesn't depend on its width.
+  frame.style.width = "100%";
+  const top = frame.getBoundingClientRect().top;
+  const viewportH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  const bottomPad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+
+  const availH = viewportH - top - bottomPad - 4; // 4px breathing room
+  const availW = wrap.clientWidth;
+
+  const width = Math.max(240, Math.min(availW, availH * TABLE_ASPECT));
+  frame.style.width = `${Math.floor(width)}px`;
 }
 
 function updateHud() {
@@ -157,6 +185,11 @@ async function init() {
 
   window.game = game;
   window.trivia = trivia;
+
+  fitTable();
+  window.addEventListener("resize", fitTable);
+  window.addEventListener("orientationchange", () => setTimeout(fitTable, 150));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitTable);
 
   updateHud();
   requestAnimationFrame(loop);

@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- "Add to Home Screen" launches it fullscreen, like an app. -->
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ashnatic Subool" />
+<meta name="theme-color" content="#14181d" />
+<title>Ashnatic Subool</title>
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --wood: #5a3a1e;
+  --wood-dark: #3f2814;
+  --felt: #17743e;
+  --ink: #1c2530;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #14181d;
+  color: #e8edf2;
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px 48px;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+.wrap { width: 100%; max-width: 940px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+h1 { font-size: 22px; margin: 0; letter-spacing: 0.5px; }
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  color: #b9c4cf;
+}
+.hud b { color: #fff; }
+
+.hint { font-size: 13px; color: #8a97a3; margin: 6px 0 14px; }
+
+button {
+  background: #2b6cb0;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: #3a7ec4; }
+
+.table-frame {
+  background: linear-gradient(var(--wood), var(--wood-dark));
+  padding: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  line-height: 0;
+  /* fitTable() in main.js sets an explicit width so the table always fits the
+     screen height — measured, because header height varies with wrapping. */
+  width: 100%;
+  margin-inline: auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Portrait phones: the table is legible but small — nudge toward landscape. */
+.rotate-nudge { display: none; }
+
+/* Modals */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 14, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+  overflow-y: auto;
+}
+.modal.show { display: flex; }
+
+.modal-card {
+  background: #1f2732;
+  border: 1px solid #34404e;
+  border-radius: 16px;
+  padding: 26px 28px;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+
+.modal-progress { font-size: 12px; color: #8a97a3; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.modal-card h2 { margin: 0 0 18px; font-size: 20px; line-height: 1.35; }
+
+.options { display: grid; gap: 10px; }
+.trivia-option {
+  background: #2a3644;
+  color: #e8edf2;
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: background 0.12s, transform 0.05s;
+}
+.trivia-option:hover:not(:disabled) { background: #33445699; background: #344456; }
+.trivia-option:disabled { cursor: default; opacity: 0.9; }
+.trivia-option.correct { background: #1e824c; color: #fff; }
+.trivia-option.wrong { background: #9b2c2c; color: #fff; }
+
+.feedback { margin-top: 14px; min-height: 20px; font-size: 14px; font-weight: 600; }
+.feedback.correct { color: #6ee7a0; }
+.feedback.wrong { color: #f6a3a3; }
+
+#done-text { color: #b9c4cf; margin: 0 0 20px; }
+
+/* ---- Phones ---------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  body { padding: 12px 10px 20px; }
+  h1 { font-size: 17px; }
+  .topbar { gap: 8px; }
+  .hud { gap: 12px; font-size: 13px; width: 100%; justify-content: space-between; }
+  .hint { font-size: 12px; margin: 8px 0 10px; }
+  button { padding: 9px 14px; }
+  .trivia-option { padding: 15px 16px; }
+  .modal-card { padding: 20px; }
+  .modal-card h2 { font-size: 18px; margin-bottom: 14px; }
+}
+
+/* Portrait phone: table is width-limited, so show the landscape nudge. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .rotate-nudge {
+    display: block;
+    font-size: 12px;
+    color: #d8b26a;
+    margin: 0 0 10px;
+  }
+}
+
+/* Landscape phone: strip the page down to header + table. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body { padding: 8px 10px 10px; }
+  h1 { font-size: 15px; }
+  .hint { display: none; }
+  .hud { width: auto; font-size: 12px; }
+  .modal { padding: 10px; }
+  .modal-card { padding: 14px 18px; }
+  .modal-card h2 { font-size: 16px; margin-bottom: 10px; }
+  .options { gap: 7px; }
+  .trivia-option { padding: 9px 14px; font-size: 14px; }
+  .feedback { margin-top: 8px; min-height: 0; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+    <header class="topbar">
+      <h1>Happy Birthday AshwoolShark SubbanaticSinger</h1>
+      <div class="hud">
+        <span>Balls left: <b id="hud-balls">15</b></span>
+        <span>Questions: <b id="hud-questions">0</b> / <b id="hud-total">0</b></span>
+        <button id="reset-btn" type="button">Reset rack</button>
+      </div>
+    </header>
+
+    <p class="rotate-nudge">Turn your phone sideways for a full-size table.</p>
+
+    <p class="hint">Press and drag <b>back</b> from the cue ball to aim &amp; power up, then release to shoot.
+      Pot a ball and answer the trivia to keep playing.</p>
+
+    <div class="table-frame">
+      <canvas id="game" width="900" height="520"></canvas>
+    </div>
+
+    <!-- Trivia modal -->
+    <div id="trivia-modal" class="modal">
+      <div class="modal-card">
+        <div id="trivia-progress" class="modal-progress"></div>
+        <h2 id="trivia-question">Question?</h2>
+        <div id="trivia-options" class="options"></div>
+        <div id="trivia-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <!-- Completion overlay -->
+    <div id="done-modal" class="modal">
+      <div class="modal-card">
+        <h2>Congratulations! You know your carnatic! 🎉</h2>
+        <p id="done-text">Happy Birthday to the carnatic singing pool shark 🤩</p>
+        <button id="play-again-btn" type="button">Play again</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Questions from trivia.json, inlined so the page needs no fetch() — this is
+// what lets the file run straight off the filesystem with no server.
+window.TRIVIA_DATA = [
+  {
+    "question": "Seetaraamaiyyar sang what raga straight for 8 days?",
+    "options": [
+      "bEgaDa",
+      "kalyaaNi",
+      "tilang",
+      "tODi",
+      "amritavarshini"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "What is NOT an evening raga?",
+    "options": [
+      "hindOLam",
+      "tODi",
+      "saavEri",
+      "shanmugapriyaa",
+      "vasantaa"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "The currently used scheme of 72 Melakartas was created by",
+    "options": [
+      "Tyaagaraaja",
+      "Muttuswaami Dikshitar",
+      "Govindaacaarya",
+      "Venkatamakhi",
+      "Saambamoorti"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Which raga is speculated to be the earliest?",
+    "options": [
+      "rEvati",
+      "kharaharapriyaa",
+      "shankaraabharaNam",
+      "maayamaaLava gowLa",
+      "shyaamaa"
+    ],
+    "answer": 4
+  },
+  {
+    "question": "BEgaDa was a specialty of which composer?",
+    "options": [
+      "PaTnam Subramania Aiyyar",
+      "VeeNai Kuppaiyyar",
+      "Annamaacaarya",
+      "Badraacala Raamadaas",
+      "Kanakadaasa"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which of the following melakartas has the most known janya ragas?",
+    "options": [
+      "kanakaangi",
+      "calanaaTTai",
+      "shubhapantuvaraaLi",
+      "kharaharapriyaa",
+      "keeravaaNi"
+    ],
+    "answer": 3
+  },
+  {
+    "question": "Which is the raga of the Vedas?",
+    "options": [
+      "rEvati",
+      "keeravaaNi",
+      "maayamaaLava gowLa",
+      "naaTTai",
+      "kharaharapriyaa"
+    ],
+    "answer": 4
+  },
+  {
+    "question": "Before becoming famous as a vocal duo, Ranjani and Gayatri initially established themselves as performers of which instrument?",
+    "options": [
+      "Veena",
+      "Violin",
+      "Flute",
+      "Chitravina"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which guru is an important connection between Abhishek Raghuram and Ranjani–Gayatri, having guided all three in vocal music?",
+    "options": [
+      "Semmangudi Srinivasa Iyer",
+      "T.M. Thiagarajan",
+      "P.S. Narayanaswamy",
+      "Maharajapuram Santhanam"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Abhishek Raghuram is the grandson of which legendary mridangam vidwan?",
+    "options": [
+      "Palghat Mani Iyer",
+      "Palghat R. Raghu",
+      "Umayalpuram K. Sivaraman",
+      "Vellore G. Ramabhadran"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Abhishek Raghuram has said that which musician had the greatest impact on him?",
+    "options": [
+      "Lalgudi Jayaraman",
+      "G.N. Balasubramaniam",
+      "U. Srinivas",
+      "M.D. Ramanathan"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Ranjani–Gayatri are especially celebrated for elaborate presentations of which major manodharma form?",
+    "options": [
+      "Tillana",
+      "Ragam–Tanam–Pallavi",
+      "Javali",
+      "Nottuswaram"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "The rāga Ranjani is generally classified as a janya of which melakarta rāga?",
+    "options": [
+      "Kharaharapriya",
+      "Dharmavati",
+      "Hemavati",
+      "Simhendramadhyamam"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Performing graha bhedam on the rishabham of Mohanam can produce which rāga?",
+    "options": [
+      "Madhyamavati",
+      "Hindolam",
+      "Suddha Saveri",
+      "Hamsadhwani"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which rāga employs both varieties of madhyamam while omitting panchamam?",
+    "options": [
+      "Lalita",
+      "Vasanta",
+      "Purvikalyani",
+      "Dwijavanti"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Kambhoji’s occasional use of kakali nishadam as an anya swara causes it to be classified as what type of janya rāga?",
+    "options": [
+      "Upanga",
+      "Bhashanga",
+      "Audava",
+      "Nishadantya"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Identify the rāga from this scale: S R₁ G₃ M₂ P D₁ N₃ S / S N₃ D₁ P M₂ G₃ R₁ S",
+    "options": [
+      "Shanmukhapriya",
+      "Simhendramadhyamam",
+      "Kamavardhini/Pantuvarali",
+      "Subhapantuvarali"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Which of these rāgas is an audava–shadava rāga?",
+    "options": [
+      "Ranjani",
+      "Todi",
+      "Kalyani",
+      "Sankarabharanam"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Who composed “Brochevarevarura” in Khamas?",
+    "options": [
+      "Tyagaraja",
+      "Mysore Vasudevacharya",
+      "Patnam Subramania Iyer",
+      "Papanasam Sivan"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Who composed the Kannada devaranama “Smarane Onde Salade”?",
+    "options": [
+      "Kanaka Dasa",
+      "Vyasaraya",
+      "Purandara Dasa",
+      "Vadiraja"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Who was the first woman to perform Carnatic music on a stage?",
+    "options": [
+      "Baalasaraswati",
+      "AaNDaaL",
+      "Veena Dhanam",
+      "M.S. Subbulakshmi"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "When Adi tāla is performed in tisra nadai, how many mātras are present in one complete cycle?",
+    "options": [
+      "16",
+      "24",
+      "32",
+      "48"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "The word 'Pallavi' is traditionally explained as a combination of three syllables. What do Pa, La and Vi represent?",
+    "options": [
+      "Pada, Lakshana, and Vistara",
+      "Pada, Laya, and Vinyasam",
+      "Pallava, Lakshya, and Vinodam",
+      "Pada, Lasya, and Varnam"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "A. S. Murali holds an All India Radio A Grade in Carnatic vocal music as well as in which instrument?",
+    "options": [
+      "Mridangam",
+      "Kanjira",
+      "Ghatam",
+      "Morsing"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Who set \"Maithreem Bhajata\" to music for M. S. Subbulakshmi’s famous United Nations performance?",
+    "options": [
+      "Semmangudi Srinivasa Iyer",
+      "Vasant Desai",
+      "Papanasam Sivan",
+      "T. Sadasivam"
+    ],
+    "answer": 1
+  }
+];
+</script>
+
+<script>
+(function () {
+// ---- js/table.js --------------------------------------------------
+// Table geometry, pockets, ball colors, and the opening rack.
+
+const CANVAS_W = 900;
+const CANVAS_H = 520;
+const RAIL = 40;
+const BALL_RADIUS = 11;
+
+const BOUNDS = {
+  left: RAIL,
+  top: RAIL,
+  right: CANVAS_W - RAIL,
+  bottom: CANVAS_H - RAIL,
+};
+
+const POCKET_VISUAL_R = 21;
+const POCKET_CAPTURE_R = 20;
+
+const midX = (BOUNDS.left + BOUNDS.right) / 2;
+const centerY = (BOUNDS.top + BOUNDS.bottom) / 2;
+
+const POCKETS = [
+  { x: BOUNDS.left,  y: BOUNDS.top },
+  { x: midX,         y: BOUNDS.top },
+  { x: BOUNDS.right, y: BOUNDS.top },
+  { x: BOUNDS.left,  y: BOUNDS.bottom },
+  { x: midX,         y: BOUNDS.bottom },
+  { x: BOUNDS.right, y: BOUNDS.bottom },
+].map((p) => ({ ...p, r: POCKET_VISUAL_R, captureR: POCKET_CAPTURE_R }));
+
+// Solid colors for 1-8; 9-15 reuse the palette but are drawn as stripes.
+const BALL_COLORS = {
+  1: "#e6b800", 2: "#1f3fb0", 3: "#c81e1e", 4: "#5a2a86",
+  5: "#d86a1e", 6: "#1e7a3c", 7: "#7a1f1f", 8: "#111111",
+  9: "#e6b800", 10: "#1f3fb0", 11: "#c81e1e", 12: "#5a2a86",
+  13: "#d86a1e", 14: "#1e7a3c", 15: "#7a1f1f",
+};
+
+const CUE_SPAWN = {
+  x: BOUNDS.left + (BOUNDS.right - BOUNDS.left) * 0.25,
+  y: centerY,
+};
+
+function makeBall(number, x, y) {
+  return {
+    number,
+    x, y,
+    vx: 0, vy: 0,
+    r: BALL_RADIUS,
+    potted: false,
+    isCue: number === 0,
+    color: number === 0 ? "#f5f5f0" : BALL_COLORS[number],
+    striped: number >= 9,
+  };
+}
+
+// Build the 15-ball triangle rack plus the cue ball.
+function createBalls() {
+  const balls = [makeBall(0, CUE_SPAWN.x, CUE_SPAWN.y)];
+
+  const R = BALL_RADIUS;
+  const spacingX = R * Math.sqrt(3) + 1.5;
+  const spacingY = R * 2 + 1.5;
+  const apexX = BOUNDS.left + (BOUNDS.right - BOUNDS.left) * 0.68;
+
+  // Ball numbers, with the 8-ball forced into the rack's center slot (index 4).
+  const fill = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15];
+  const rackNumbers = [];
+  let fi = 0;
+  for (let i = 0; i < 15; i++) {
+    rackNumbers.push(i === 4 ? 8 : fill[fi++]);
+  }
+
+  let idx = 0;
+  for (let col = 0; col < 5; col++) {
+    const x = apexX + col * spacingX;
+    const startY = centerY - (col * spacingY) / 2;
+    for (let row = 0; row <= col; row++) {
+      balls.push(makeBall(rackNumbers[idx++], x, startY + row * spacingY));
+    }
+  }
+  return balls;
+}
+
+function createState() {
+  return { balls: createBalls(), pockets: POCKETS, bounds: BOUNDS };
+}
+
+// Place the cue ball back at the head spot, nudging left if it would overlap.
+function respawnCue(state) {
+  const cue = state.balls.find((b) => b.isCue);
+  cue.potted = false;
+  cue.vx = 0; cue.vy = 0;
+  cue.x = CUE_SPAWN.x;
+  cue.y = CUE_SPAWN.y;
+
+  const others = state.balls.filter((b) => b !== cue && !b.potted);
+  let guard = 0;
+  while (guard++ < 200) {
+    const clash = others.some(
+      (o) => Math.hypot(o.x - cue.x, o.y - cue.y) < cue.r + o.r + 1
+    );
+    if (!clash) break;
+    cue.x -= 4;
+    if (cue.x < BOUNDS.left + cue.r) cue.x = BOUNDS.left + cue.r;
+  }
+}
+
+// ---- js/physics.js ------------------------------------------------
+// Lightweight 2D pool physics: integration, cushion bounces, ball-ball
+// elastic collisions, and pocket capture. All velocities are in px/second.
+
+const DAMP = 0.992;        // velocity multiplier per fixed step
+const RESTITUTION = 0.86;  // cushion bounciness
+const BALL_RESTITUTION = 0.96;
+const STOP_SPEED = 6;      // below this, a ball is considered stopped
+
+function speed(b) {
+  return Math.hypot(b.vx, b.vy);
+}
+
+// Advance the whole table by one fixed timestep `dt` (seconds).
+// Returns an array of balls that dropped into a pocket during this step.
+function step(state, dt) {
+  const { balls, pockets, bounds } = state;
+  const potted = [];
+
+  for (const b of balls) {
+    if (b.potted) continue;
+
+    // Integrate position.
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    // Rolling friction.
+    b.vx *= DAMP;
+    b.vy *= DAMP;
+    if (speed(b) < STOP_SPEED) { b.vx = 0; b.vy = 0; }
+
+    // Pocket capture takes priority over cushion bounce (so corner shots drop).
+    let dropped = false;
+    for (const p of pockets) {
+      if (Math.hypot(b.x - p.x, b.y - p.y) < p.captureR) {
+        b.potted = true;
+        b.vx = 0; b.vy = 0;
+        potted.push(b);
+        dropped = true;
+        break;
+      }
+    }
+    if (dropped) continue;
+
+    // Cushion reflection.
+    if (b.x - b.r < bounds.left) {
+      b.x = bounds.left + b.r; b.vx = -b.vx * RESTITUTION;
+    } else if (b.x + b.r > bounds.right) {
+      b.x = bounds.right - b.r; b.vx = -b.vx * RESTITUTION;
+    }
+    if (b.y - b.r < bounds.top) {
+      b.y = bounds.top + b.r; b.vy = -b.vy * RESTITUTION;
+    } else if (b.y + b.r > bounds.bottom) {
+      b.y = bounds.bottom - b.r; b.vy = -b.vy * RESTITUTION;
+    }
+  }
+
+  resolveCollisions(balls);
+  return potted;
+}
+
+// Equal-mass elastic collisions with positional correction to avoid overlap.
+function resolveCollisions(balls) {
+  for (let i = 0; i < balls.length; i++) {
+    const a = balls[i];
+    if (a.potted) continue;
+    for (let j = i + 1; j < balls.length; j++) {
+      const b = balls[j];
+      if (b.potted) continue;
+
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = a.r + b.r;
+      if (dist === 0 || dist >= minDist) continue;
+
+      const nx = dx / dist;
+      const ny = dy / dist;
+
+      // Separate the pair so they no longer overlap.
+      const overlap = (minDist - dist) / 2;
+      a.x -= nx * overlap; a.y -= ny * overlap;
+      b.x += nx * overlap; b.y += ny * overlap;
+
+      // Relative velocity along the collision normal.
+      const rvn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rvn >= 0) continue; // already separating
+
+      // Impulse for two equal masses (invMass = 1 each -> denominator 2).
+      const jImp = -(1 + BALL_RESTITUTION) * rvn / 2;
+      a.vx -= jImp * nx; a.vy -= jImp * ny;
+      b.vx += jImp * nx; b.vy += jImp * ny;
+    }
+  }
+}
+
+// True when every ball on the table has come to rest.
+function allStopped(balls) {
+  return balls.every((b) => b.potted || speed(b) === 0);
+}
+
+// ---- js/render.js -------------------------------------------------
+// Canvas drawing: table, pockets, balls, aim line, and power meter.
+
+
+
+const AIM_MAX_PULL = 160; // px of drag that maps to full power (mirror of input.js)
+
+function draw(ctx, game) {
+  ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // Wooden rail frame.
+  ctx.fillStyle = "#5a3a1e";
+  roundRect(ctx, 0, 0, CANVAS_W, CANVAS_H, 14);
+  ctx.fill();
+
+  // Felt playfield.
+  ctx.fillStyle = "#17743e";
+  ctx.fillRect(BOUNDS.left, BOUNDS.top, BOUNDS.right - BOUNDS.left, BOUNDS.bottom - BOUNDS.top);
+
+  // Subtle cushion edge.
+  ctx.strokeStyle = "rgba(0,0,0,0.18)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(BOUNDS.left, BOUNDS.top, BOUNDS.right - BOUNDS.left, BOUNDS.bottom - BOUNDS.top);
+
+  // Pockets.
+  for (const p of game.data.pockets) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fill();
+  }
+
+  // Balls.
+  for (const b of game.data.balls) {
+    if (!b.potted) drawBall(ctx, b);
+  }
+
+  // Aim assist while pulling back.
+  if (game.aim && game.aim.active) drawAim(ctx, game);
+}
+
+function drawBall(ctx, b) {
+  ctx.save();
+
+  // Shadow.
+  ctx.beginPath();
+  ctx.arc(b.x + 1.5, b.y + 2.5, b.r, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fill();
+
+  if (b.isCue) {
+    circle(ctx, b.x, b.y, b.r, "#f5f5f0");
+  } else if (b.striped) {
+    circle(ctx, b.x, b.y, b.r, "#f5f5f0");
+    // Colored stripe band, clipped to the ball.
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x - b.r, b.y - b.r * 0.5, b.r * 2, b.r);
+    ctx.restore();
+  } else {
+    circle(ctx, b.x, b.y, b.r, b.color);
+  }
+
+  // Number badge (skip the cue ball).
+  if (!b.isCue) {
+    circle(ctx, b.x, b.y, b.r * 0.55, "#ffffff");
+    ctx.fillStyle = "#16202b";
+    ctx.font = `bold ${Math.round(b.r * 0.9)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(b.number), b.x, b.y + 0.5);
+  }
+
+  // Glossy highlight.
+  ctx.beginPath();
+  ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.35, b.r * 0.28, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawAim(ctx, game) {
+  const cue = game.getCueBall();
+  const { dirX, dirY, power } = game.aim; // dir is the shot direction (unit)
+
+  // Dashed guide in the shot direction.
+  ctx.save();
+  ctx.setLineDash([8, 8]);
+  ctx.strokeStyle = "rgba(255,255,255,0.7)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cue.x, cue.y);
+  ctx.lineTo(cue.x + dirX * 260, cue.y + dirY * 260);
+  ctx.stroke();
+  ctx.restore();
+
+  // Pull-back stick indicator (opposite the shot direction).
+  const pull = power * AIM_MAX_PULL;
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,240,200,0.9)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cue.x - dirX * (cue.r + 4), cue.y - dirY * (cue.r + 4));
+  ctx.lineTo(cue.x - dirX * (cue.r + 4 + pull), cue.y - dirY * (cue.r + 4 + pull));
+  ctx.stroke();
+  ctx.restore();
+
+  // Power meter, bottom-left on the rail.
+  const barW = 160, barH = 10, bx = RAIL, by = CANVAS_H - RAIL / 2 - barH / 2;
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.fillRect(bx, by, barW, barH);
+  ctx.fillStyle = power > 0.75 ? "#e05a5a" : power > 0.4 ? "#e0c15a" : "#6ee7a0";
+  ctx.fillRect(bx, by, barW * power, barH);
+}
+
+function circle(ctx, x, y, r, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ---- js/input.js --------------------------------------------------
+// Mouse / touch aiming. Press and drag away from the cue ball (slingshot):
+// the shot fires toward the opposite of the drag, power scales with distance.
+
+const MAX_PULL = 160;        // drag distance (px) for full power
+const MAX_SHOT_SPEED = 1350; // px/second at full power
+
+function setupInput(canvas, game) {
+  let dragging = false;
+
+  function toCanvas(e) {
+    const rect = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - rect.left) * (canvas.width / rect.width),
+      y: (src.clientY - rect.top) * (canvas.height / rect.height),
+    };
+  }
+
+  function updateAim(p) {
+    const cue = game.getCueBall();
+    const pullX = p.x - cue.x;
+    const pullY = p.y - cue.y;
+    const dist = Math.hypot(pullX, pullY);
+    const power = Math.min(dist, MAX_PULL) / MAX_PULL;
+    // Shot direction is opposite the drag.
+    const len = dist || 1;
+    game.aim = {
+      active: true,
+      dirX: -pullX / len,
+      dirY: -pullY / len,
+      power,
+    };
+  }
+
+  function start(e) {
+    if (!game.canShoot()) return;
+    e.preventDefault();
+    dragging = true;
+    updateAim(toCanvas(e));
+  }
+
+  function move(e) {
+    if (!dragging) return;
+    e.preventDefault();
+    updateAim(toCanvas(e));
+  }
+
+  function end(e) {
+    if (!dragging) return;
+    e.preventDefault();
+    dragging = false;
+    const aim = game.aim;
+    game.aim = null;
+    if (aim && aim.power > 0.02) {
+      const v = aim.power * MAX_SHOT_SPEED;
+      game.shoot(aim.dirX * v, aim.dirY * v);
+    }
+  }
+
+  canvas.addEventListener("mousedown", start);
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", move, { passive: false });
+  canvas.addEventListener("touchend", end);
+  canvas.addEventListener("touchcancel", end);
+}
+
+// ---- js/trivia.js -------------------------------------------------
+// Shuffled multiple-choice trivia. Each `ask()` shows the next question and
+// resolves only once the player picks the correct option — a hard gate.
+
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function createTrivia(questions) {
+  let shuffled = shuffle(questions);
+  let idx = 0;
+
+  const modal = document.getElementById("trivia-modal");
+  const qEl = document.getElementById("trivia-question");
+  const optsEl = document.getElementById("trivia-options");
+  const fbEl = document.getElementById("trivia-feedback");
+  const progEl = document.getElementById("trivia-progress");
+
+  return {
+    get total() { return questions.length; },
+    answeredCount: () => idx,
+    hasMore: () => idx < shuffled.length,
+
+    reset() {
+      shuffled = shuffle(questions);
+      idx = 0;
+    },
+
+    ask(isQuizMode = false) {
+      return new Promise((resolve) => {
+        if (idx >= shuffled.length) {
+          resolve();
+          return;
+        }
+
+        const q = shuffled[idx];
+        qEl.textContent = q.question;
+        
+        if (isQuizMode) {
+          progEl.textContent = `Post-Game Quiz: Question ${idx + 1} of ${shuffled.length}`;
+        } else {
+          progEl.textContent = `Pool Trivia: Question ${idx + 1} of ${shuffled.length}`;
+        }
+        
+        fbEl.textContent = "";
+        fbEl.className = "feedback";
+        optsEl.innerHTML = "";
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "trivia-option";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (i === q.answer) {
+              btn.classList.add("correct");
+              fbEl.textContent = "Correct!";
+              fbEl.className = "feedback correct";
+              [...optsEl.children].forEach((c) => (c.disabled = true));
+              setTimeout(() => {
+                if (!isQuizMode) {
+                  modal.classList.remove("show");
+                }
+                idx++;
+                resolve();
+              }, 650);
+            } else {
+              btn.classList.add("wrong");
+              btn.disabled = true;
+              fbEl.textContent = "Not quite — try again.";
+              fbEl.className = "feedback wrong";
+            }
+          });
+          optsEl.appendChild(btn);
+        });
+
+        modal.classList.add("show");
+      });
+    },
+  };
+}
+
+// ---- js/main.js ---------------------------------------------------
+// Bootstrap: load trivia, wire the game state machine, run the fixed-step loop.
+
+
+
+
+
+
+
+const FIXED = 1 / 120; // physics timestep (seconds)
+
+const FALLBACK_QUESTIONS = [
+  { question: "trivia.json could not be loaded. Are you serving over http://? Answer to continue.",
+    options: ["OK", "Understood"], answer: 0 },
+];
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const hudBalls = document.getElementById("hud-balls");
+const hudQuestions = document.getElementById("hud-questions");
+const hudTotal = document.getElementById("hud-total");
+const doneModal = document.getElementById("done-modal");
+const doneText = document.getElementById("done-text");
+
+// Central game object shared with input/render.
+const game = {
+  state: "AIMING", // AIMING | SIMULATING | PAUSED_TRIVIA | POST_GAME_QUIZ | DONE
+  aim: null,
+  data: createState(),
+  pottedThisShot: [],
+
+  get balls() { return this.data.balls; },
+  getCueBall() { return this.data.balls.find((b) => b.isCue); },
+  canShoot() { return this.state === "AIMING"; },
+
+  shoot(vx, vy) {
+    if (!this.canShoot()) return;
+    const cue = this.getCueBall();
+    cue.vx = vx;
+    cue.vy = vy;
+    this.state = "SIMULATING";
+  },
+};
+
+let trivia;
+
+async function loadQuestions() {
+  // The single-file phone build injects the questions directly (no fetch).
+  if (Array.isArray(window.TRIVIA_DATA) && window.TRIVIA_DATA.length) {
+    return window.TRIVIA_DATA;
+  }
+  try {
+    const res = await fetch("trivia.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error("empty");
+    return data;
+  } catch (err) {
+    console.error("Could not load trivia.json — using fallback.", err);
+    return FALLBACK_QUESTIONS;
+  }
+}
+
+// Size the table to whatever space is actually left below the header. Measured
+// rather than computed from CSS constants, because the header's height changes
+// with font size, wrapping, and orientation — guessing it left the table
+// hanging off the bottom of small screens.
+const TABLE_ASPECT = canvas.width / canvas.height;
+
+function fitTable() {
+  const frame = document.querySelector(".table-frame");
+  const wrap = document.querySelector(".wrap");
+  if (!frame || !wrap) return;
+
+  // Measure at full width first; the frame's top doesn't depend on its width.
+  frame.style.width = "100%";
+  const top = frame.getBoundingClientRect().top;
+  const viewportH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  const bottomPad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+
+  const availH = viewportH - top - bottomPad - 4; // 4px breathing room
+  const availW = wrap.clientWidth;
+
+  const width = Math.max(240, Math.min(availW, availH * TABLE_ASPECT));
+  frame.style.width = `${Math.floor(width)}px`;
+}
+
+function updateHud() {
+  const remaining = game.data.balls.filter((b) => !b.isCue && !b.potted).length;
+  hudBalls.textContent = remaining;
+  hudQuestions.textContent = trivia.answeredCount();
+  hudTotal.textContent = trivia.total;
+}
+
+// Called once the table settles after a shot.
+async function settle() {
+  const potted = game.pottedThisShot;
+  game.pottedThisShot = [];
+
+  const cuePotted = potted.find((b) => b.isCue);
+  const objectPotted = potted.filter((b) => !b.isCue);
+
+  if (cuePotted) respawnCue(game.data);
+
+  if (objectPotted.length > 0) {
+    game.state = "PAUSED_TRIVIA";
+    const currentState = game.state;
+    for (let i = 0; i < objectPotted.length; i++) {
+      if (!trivia.hasMore()) break; // out of questions -> stop gating
+      await trivia.ask(false);
+      if (game.state !== currentState) return; // Reset occurred, abort!
+      updateHud();
+    }
+  }
+
+  const remaining = game.data.balls.filter((b) => !b.isCue && !b.potted).length;
+  if (remaining === 0) {
+    if (trivia.hasMore()) {
+      game.state = "POST_GAME_QUIZ";
+      const currentState = game.state;
+      while (trivia.hasMore()) {
+        await trivia.ask(true);
+        if (game.state !== currentState) return; // Reset occurred, abort!
+        updateHud();
+      }
+      // Hide the trivia modal now that we're finished
+      document.getElementById("trivia-modal").classList.remove("show");
+    }
+    game.state = "DONE";
+    doneText.textContent =
+      `You potted every ball and answered all ${trivia.answeredCount()} questions!`;
+    doneModal.classList.add("show");
+  } else {
+    game.state = "AIMING";
+  }
+  updateHud();
+}
+
+function reset() {
+  game.data = createState();
+  game.state = "AIMING";
+  game.aim = null;
+  game.pottedThisShot = [];
+  doneModal.classList.remove("show");
+  document.getElementById("trivia-modal").classList.remove("show");
+  if (trivia) {
+    trivia.reset();
+  }
+  updateHud();
+}
+
+// Fixed-timestep loop with an accumulator so physics is frame-rate independent.
+let acc = 0;
+let last = null;
+function loop(now) {
+  if (last === null) last = now;
+  let frame = (now - last) / 1000;
+  last = now;
+  if (frame > 0.1) frame = 0.1; // clamp after tab switches
+  acc += frame;
+
+  while (acc >= FIXED) {
+    if (game.state === "SIMULATING") {
+      const potted = step(game.data, FIXED);
+      if (potted.length) game.pottedThisShot.push(...potted);
+    }
+    acc -= FIXED;
+  }
+
+  if (game.state === "SIMULATING" && allStopped(game.data.balls)) {
+    game.state = "SETTLING"; // guard so settle() runs once
+    settle();
+  }
+
+  draw(ctx, game);
+  requestAnimationFrame(loop);
+}
+
+async function init() {
+  const questions = await loadQuestions();
+  trivia = createTrivia(questions);
+
+  setupInput(canvas, game);
+  document.getElementById("reset-btn").addEventListener("click", reset);
+  document.getElementById("play-again-btn").addEventListener("click", reset);
+
+  window.game = game;
+  window.trivia = trivia;
+
+  fitTable();
+  window.addEventListener("resize", fitTable);
+  window.addEventListener("orientationchange", () => setTimeout(fitTable, 150));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitTable);
+
+  updateHud();
+  requestAnimationFrame(loop);
+}
+
+init();
+})();
+</script>
+</body>
+
+</html>
