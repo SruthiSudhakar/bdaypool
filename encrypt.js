@@ -145,9 +145,9 @@ button:focus-visible { outline: 2px solid #6ee7a0; outline-offset: 2px; }
 <body>
 <div class="gate">
   <div class="balls" aria-hidden="true">
-    <div class="ball c1"><span>8</span></div>
-    <div class="ball c2"><span>3</span></div>
-    <div class="ball c3"><span>7</span></div>
+    <div class="ball c1"><span>7</span></div>
+    <div class="ball c2"><span>2</span></div>
+    <div class="ball c3"><span>6</span></div>
   </div>
 
   <h1>Ashnatic Subool</h1>
